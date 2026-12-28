@@ -1,0 +1,33 @@
+{
+    "buildCommand": "npm run build",
+    "outputDirectory": "apps/web/dist",
+    "headers": [
+        {
+            "source": "/pulse.js",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=86400, stale-while-revalidate=604800"
+                },
+                {
+                    "key": "Access-Control-Allow-Origin",
+                    "value": "*"
+                }
+            ]
+        }
+    ],
+    "rewrites": [
+        {
+            "source": "/api/:path*",
+            "destination": "https://plainpulse-api.onrender.com/api/:path*"
+        },
+        {
+            "source": "/healthz",
+            "destination": "https://plainpulse-api.onrender.com/healthz"
+        },
+        {
+            "source": "/((?!api/|healthz|pulse\\.js).*)",
+            "destination": "/index.html"
+        }
+    ]
+}

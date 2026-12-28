@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  sdk-ci:
+    name: Pulse Tag SDK (<2KB Gate)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck --workspace=@plainpulse/pulse-tag
+      - run: npm run test --workspace=@plainpulse/pulse-tag
+      - run: npm run build --workspace=@plainpulse/pulse-tag
+      - name: Enforce <2KB gzipped bundle limit
+        run: |
+          SIZE=$(gzip -c apps/web/public/pulse.js | wc -c)
+          echo "pulse.js gzipped size: ${SIZE} bytes"
+          if [ "$SIZE" -gt 2048 ]; then
+              echo "::error::pulse.js exceeds 2048 bytes gzipped (${SIZE} bytes)"
+              exit 1
+          fi
+
+  web-ci:
+    name: Web App (React + TS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint --workspace=@plainpulse/web
+      - run: npm run typecheck --workspace=@plainpulse/web
+      - run: npm run test --workspace=@plainpulse/web
+      - run: npm run build
+
+  api-ci:
+    name: Backend API (FastAPI + Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.14"
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy app
+      - run: uv run pytest

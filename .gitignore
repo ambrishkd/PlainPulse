@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Build outputs
+dist/
+apps/web/public/pulse.js
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.vitest/
+
+# Environment & local secrets
+.env
+.env.local
+.env.*.local
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

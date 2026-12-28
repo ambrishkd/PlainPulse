@@ -1,0 +1,22 @@
+{
+    "name": "plainpulse",
+    "version": "0.1.0",
+    "license": "AGPL-3.0-only",
+    "private": true,
+    "engines": {
+        "node": ">=22.12.0"
+    },
+    "workspaces": [
+        "packages/pulse-tag",
+        "apps/web"
+    ],
+    "scripts": {
+        "dev:web": "npm run build:sdk && npm run dev --workspace=@plainpulse/web",
+        "build:sdk": "npm run build --workspace=@plainpulse/pulse-tag",
+        "build:web": "npm run build --workspace=@plainpulse/web",
+        "build": "npm run build:sdk && npm run build:web",
+        "lint:web": "npm run lint --workspace=@plainpulse/web",
+        "test:sdk": "npm run test --workspace=@plainpulse/pulse-tag",
+        "test:web": "npm run test --workspace=@plainpulse/web"
+    }
+}
