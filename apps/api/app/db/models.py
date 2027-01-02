@@ -10,12 +10,15 @@ from sqlalchemy import (
     ForeignKey,
     Identity,
     Index,
+    Integer,
     String,
     Text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+
+BigIntPK = BigInteger().with_variant(Integer, "sqlite")
 
 
 def _utcnow() -> datetime:
@@ -58,7 +61,7 @@ class Pageview(Base):
     __tablename__ = "pageviews"
     __table_args__ = (Index("idx_pageviews_site_created", "site_id", "created_at"),)
 
-    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    id: Mapped[int] = mapped_column(BigIntPK, Identity(always=True), primary_key=True)
     site_id: Mapped[UUID] = mapped_column(
         ForeignKey("sites.id", ondelete="CASCADE"), nullable=False
     )
@@ -88,7 +91,7 @@ class WebVital(Base):
         ),
     )
 
-    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    id: Mapped[int] = mapped_column(BigIntPK, Identity(always=True), primary_key=True)
     site_id: Mapped[UUID] = mapped_column(
         ForeignKey("sites.id", ondelete="CASCADE"), nullable=False
     )
