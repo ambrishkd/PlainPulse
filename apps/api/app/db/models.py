@@ -98,7 +98,7 @@ class WebVital(Base):
     path: Mapped[str] = mapped_column(Text, nullable=False)
     metric_name: Mapped[str] = mapped_column(String(8), nullable=False)
     value: Mapped[float] = mapped_column(Float, nullable=False)
-    rating: Mapped[str] = mapped_column(String(16), nullable=False)
+    rating: Mapped[str] = mapped_column(String(32), nullable=False)
     device_type: Mapped[str] = mapped_column(String(16), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow, nullable=False
