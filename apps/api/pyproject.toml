@@ -27,6 +27,9 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py313"
+exclude = [
+    "alembic/versions",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
